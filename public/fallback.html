@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline - Food Truck POS</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+          "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
+          "Helvetica Neue", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        padding: 20px;
+      }
+
+      .container {
+        text-align: center;
+        max-width: 500px;
+      }
+
+      .icon {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 30px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .icon svg {
+        width: 60px;
+        height: 60px;
+        stroke: white;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        font-weight: 700;
+      }
+
+      p {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 15px;
+        opacity: 0.95;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.15);
+        padding: 12px 24px;
+        border-radius: 30px;
+        margin-top: 20px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        background: #ef4444;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .retry-btn {
+        margin-top: 30px;
+        padding: 14px 32px;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #667eea;
+        background: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .retry-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .retry-btn:active {
+        transform: translateY(0);
+      }
+
+      .info {
+        margin-top: 40px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .info h2 {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+      }
+
+      .info ul {
+        text-align: left;
+        list-style: none;
+        padding: 0;
+      }
+
+      .info li {
+        padding: 8px 0;
+        padding-left: 25px;
+        position: relative;
+      }
+
+      .info li:before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <path
+            d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"
+          ></path>
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <line x1="12" y1="2" x2="12" y2="6"></line>
+          <line x1="12" y1="18" x2="12" y2="22"></line>
+        </svg>
+      </div>
+
+      <h1>You're Offline</h1>
+      <p>
+        This page isn't available offline. Please check your internet connection
+        and try again.
+      </p>
+
+      <div class="status">
+        <div class="status-dot"></div>
+        <span>No Internet Connection</span>
+      </div>
+
+      <button class="retry-btn" onclick="window.location.reload()">
+        Retry Connection
+      </button>
+
+      <div class="info">
+        <h2>What you can still do:</h2>
+        <ul>
+          <li>Access previously loaded pages</li>
+          <li>View cached orders and products</li>
+          <li>Create new orders (will sync when online)</li>
+          <li>Browse your local data</li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      // Auto-retry when connection is restored
+      window.addEventListener("online", function () {
+        window.location.reload();
+      });
+
+      // Update status when connection changes
+      function updateStatus() {
+        const statusDot = document.querySelector(".status-dot");
+        const statusText = document.querySelector(".status span");
+
+        if (navigator.onLine) {
+          statusDot.style.background = "#10b981";
+          statusText.textContent = "Connection Restored";
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        }
+      }
+
+      window.addEventListener("online", updateStatus);
+      window.addEventListener("offline", updateStatus);
+    </script>
+  </body>
+</html>
