@@ -1,15 +1,22 @@
 // IndexedDB wrapper for efficient local storage
 
-import type { Order, Product, SyncQueueItem, PrintJob } from "./types";
+import type {
+  Order,
+  Product,
+  SyncQueueItem,
+  PrintJob,
+  InventoryTransaction,
+} from "./types";
 
 const DB_NAME = "pos-database";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 interface DBSchema {
   products: Product;
   orders: Order;
   syncQueue: SyncQueueItem;
   printJobs: PrintJob;
+  inventoryTransactions: InventoryTransaction;
   meta: { key: string; value: unknown };
 }
 
@@ -81,6 +88,15 @@ export class IndexedDBManager {
           });
           printStore.createIndex("status", "status", { unique: false });
           printStore.createIndex("priority", "priority", { unique: false });
+        }
+
+        // Inventory transactions store
+        if (!db.objectStoreNames.contains("inventoryTransactions")) {
+          const invStore = db.createObjectStore("inventoryTransactions", {
+            keyPath: "id",
+          });
+          invStore.createIndex("productId", "productId", { unique: false });
+          invStore.createIndex("timestamp", "timestamp", { unique: false });
         }
 
         // Meta store for app state

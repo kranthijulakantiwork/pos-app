@@ -35,6 +35,10 @@ const ProductCard = memo(function ProductCard({
   onSelect: (product: Product) => void;
   style?: React.CSSProperties;
 }) {
+  const lowStockThreshold = product.lowStockThreshold ?? 10;
+  const isLowStock =
+    product.inStock && product.stockQuantity <= lowStockThreshold;
+
   return (
     <button
       onClick={() => onSelect(product)}
@@ -57,6 +61,15 @@ const ProductCard = memo(function ProductCard({
             aria-label="Out of stock"
           >
             Out
+          </Badge>
+        )}
+        {isLowStock && (
+          <Badge
+            variant="secondary"
+            className="text-xs shrink-0 bg-yellow-500/15 text-yellow-700 hover:bg-yellow-500/25"
+            aria-label="Low stock"
+          >
+            Low Stock
           </Badge>
         )}
       </div>

@@ -13,6 +13,7 @@ import type {
   PrintJob,
   OrderStatus,
   PaymentMethod,
+  InventoryTransaction,
 } from "@/lib/pos/types";
 
 export function usePOSStore() {
@@ -98,6 +99,11 @@ export function usePOSStore() {
       }),
       posEvents.on("print-job-completed", (job: PrintJob) => {
         setPendingPrintJobs((prev) => prev.filter((j) => j.id !== job.id));
+      }),
+      posEvents.on("product-updated", (product: Product) => {
+        setProducts((prev) =>
+          prev.map((p) => (p.id === product.id ? product : p))
+        );
       }),
     ];
 
@@ -192,6 +198,17 @@ export function usePOSStore() {
     [products]
   );
 
+  const updateProductStock = useCallback(
+    async (productId: string, quantity: number, reason?: string) => {
+      await offlineStore.updateProductStock(productId, quantity, reason);
+    },
+    []
+  );
+
+  const getInventoryTransactions = useCallback(async (productId: string) => {
+    return offlineStore.getInventoryTransactions(productId);
+  }, []);
+
   return {
     // State
     products,
@@ -216,5 +233,7 @@ export function usePOSStore() {
     // Product operations
     getProductsByCategory,
     searchProducts,
+    updateProductStock,
+    getInventoryTransactions,
   };
 }
