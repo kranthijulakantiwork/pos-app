@@ -105,6 +105,12 @@ export function usePOSStore() {
           prev.map((p) => (p.id === product.id ? product : p))
         );
       }),
+      posEvents.on("sync-conflict", (data: { entity: string }) => {
+        posEvents.emit("announcement", {
+          message: `Sync conflict detected in ${data.entity}. Remote version kept.`,
+          priority: "assertive",
+        });
+      }),
     ];
 
     return () => {
